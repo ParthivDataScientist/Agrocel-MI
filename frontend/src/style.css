@@ -11366,81 +11366,213 @@ nav a:hover::after {
   }
 }
 
-.snapshot-card {
+/* ========================================================
+   REUSABLE PAGE TRANSITION & MOTION SYSTEM (LINEAR / STRIPE FEEL)
+   ======================================================== */
+.page-transition-wrapper {
+  animation: pageEntranceGlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+@keyframes pageEntranceGlide {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-wrapper {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.snapshot-card,
+.interactive-snapshot-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 14px;
+  padding: 22px;
   background: #ffffff;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 2px 8px rgba(15, 23, 42, 0.015);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.22s ease,
+              background 0.22s ease;
+  user-select: none;
 }
 
-.snapshot-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+.snapshot-card:hover,
+.interactive-snapshot-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.075), 0 2px 8px rgba(15, 23, 42, 0.03);
+  border-color: #99d6cc;
 }
 
-.market-signal {
-  display: inline-flex;
+.snapshot-card:active,
+.interactive-snapshot-card:active {
+  transform: translateY(-1px) scale(0.998);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.interactive-snapshot-card:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+/* Subtle Top Accent Highlight */
+.snapshot-card-top-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: transparent;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.price-snapshot-card .snapshot-card-top-accent { background: #0284c7; }
+.supply-snapshot-card .snapshot-card-top-accent { background: #16a34a; }
+.demand-snapshot-card .snapshot-card-top-accent { background: #0f766e; }
+.trade-snapshot-card .snapshot-card-top-accent { background: #d97706; }
+.competitor-snapshot-card .snapshot-card-top-accent { background: #7c3aed; }
+.news-snapshot-card .snapshot-card-top-accent { background: #4f46e5; }
+
+/* Tag row & signal pills */
+.snapshot-tag-row {
+  display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 34px;
-  padding: 7px 11px;
-  border: 1px solid #cbd5e1;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.market-signal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
   border-radius: 999px;
+  border: 1px solid transparent;
+  line-height: 1.4;
+}
+
+.market-signal-pill.positive {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.market-signal-pill.warning {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.market-signal-pill.risk {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.market-signal-pill.neutral {
   background: #f8fafc;
-  color: #334155;
-  font: inherit;
-  cursor: default;
+  color: #475569;
+  border-color: #e2e8f0;
 }
 
-.market-signal-dot {
-  width: 8px;
-  height: 8px;
+.market-signal-pill.accent {
+  background: #eef2ff;
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+
+.signal-pulse-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #d97706;
-  box-shadow: 0 0 0 3px #fef3c7;
-}
-
-.market-signal-label {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #64748b;
-}
-
-.market-signal-value {
-  font-size: 12px;
-  color: #0f172a;
-}
-
-.snapshot-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin: 0;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.snapshot-domain-tag {
   display: inline-block;
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 3px 8px;
-  border-radius: 4px;
-  margin-bottom: 4px;
+}
+
+.signal-pulse-dot.dot-green {
+  background: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+}
+
+.signal-pulse-dot.dot-amber {
+  background: #d97706;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2);
+}
+
+.signal-pulse-dot.dot-blue {
+  background: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+}
+
+.signal-pulse-dot.dot-purple {
+  background: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+}
+
+.snapshot-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f766e;
+  padding: 4px 9px;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.snapshot-nav-link .nav-arrow {
+  display: inline-block;
+  font-size: 12px;
+  transition: transform 0.18s ease;
+}
+
+.interactive-snapshot-card:hover .snapshot-nav-link,
+.snapshot-card:hover .snapshot-nav-link {
+  background: #f0fdfa;
+  border-color: #99d6cc;
+  color: #0d766e;
+}
+
+.interactive-snapshot-card:hover .nav-arrow,
+.snapshot-card:hover .nav-arrow {
+  transform: translateX(4px);
+}
+
+.snapshot-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .tag-price { background: #e0f2fe; color: #0369a1; }
 .tag-supply { background: #dcfce7; color: #15803d; }
+.tag-demand { background: #ccfbf1; color: #0f766e; }
 .tag-trade { background: #fef3c7; color: #b45309; }
-.tag-news { background: #ede9fe; color: #6d28d9; }
+.tag-competitors { background: #ede9fe; color: #6d28d9; }
+.tag-news { background: #e0e7ff; color: #4338ca; }
 
 .snapshot-card-title {
   font-size: 16px;
@@ -14963,6 +15095,140 @@ nav a:hover::after {
 .cdd-drawer-toggle:hover {
   color: #0f766e;
 }
+
+/* ========================================================================= */
+/* SNAPSHOT CARD SHARED STANDARDS (FEAT-16 / PRD-16)                        */
+/* ========================================================================= */
+.delta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.delta-chip.delta-neutral {
+  color: #475569;
+}
+
+.delta-chip.delta-positive {
+  color: #15803d;
+}
+
+.delta-chip.delta-negative {
+  color: #b91c1c;
+}
+
+.delta-chip.delta-na {
+  color: #94a3b8;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.stale-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.confidential-pill {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+.rule01-warning {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.shi-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.shi-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px;
+  line-height: 1.35;
+}
+
+.shi-desc {
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+.shi-publisher-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.scf-source-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.scf-meta-item {
+  color: #64748b;
+}
+
+.scf-status-badge {
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+  text-transform: uppercase;
+}
+
+.scf-footnote {
+  color: #b45309;
+  font-weight: 600;
+}
+
 
 
 

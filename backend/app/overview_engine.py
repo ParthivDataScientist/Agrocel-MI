@@ -286,9 +286,12 @@ def get_price_benchmarks(db: Session, frequency: str = "monthly") -> Dict[str, A
     for r in sales_rows:
         pk = get_period_key(r[0], r[1], frequency)
         if pk not in agrocel_grouped:
-            agrocel_grouped[pk] = {"qty_mt": 0.0, "rev_inr": 0.0}
+            agrocel_grouped[pk] = {"qty_mt": 0.0, "rev_inr": 0.0, "count": 0, "latest_date": str(r[0])}
         agrocel_grouped[pk]["qty_mt"] += float(r[2])
         agrocel_grouped[pk]["rev_inr"] += float(r[3])
+        agrocel_grouped[pk]["count"] += 1
+        if str(r[0]) > agrocel_grouped[pk]["latest_date"]:
+            agrocel_grouped[pk]["latest_date"] = str(r[0])
 
     cif_import_grouped = {}
     fob_export_grouped = {}
@@ -306,16 +309,21 @@ def get_price_benchmarks(db: Session, frequency: str = "monthly") -> Dict[str, A
 
         target_map = cif_import_grouped if t_dir == 'IMPORT' else fob_export_grouped
         if pk not in target_map:
-            target_map[pk] = {"qty_mt": 0.0, "val_usd": 0.0}
+            target_map[pk] = {"qty_mt": 0.0, "val_usd": 0.0, "count": 0, "latest_date": str(t_date)}
         target_map[pk]["qty_mt"] += float(t_qty)
         target_map[pk]["val_usd"] += val_usd
+        target_map[pk]["count"] += 1
+        if str(t_date) > target_map[pk]["latest_date"]:
+            target_map[pk]["latest_date"] = str(t_date)
 
     china_grouped = {}
     for r in china_rows:
         pk = get_period_key(r[0], None, frequency)
         if pk not in china_grouped:
-            china_grouped[pk] = []
-        china_grouped[pk].append(float(r[1]))
+            china_grouped[pk] = {"values": [], "latest_date": str(r[0])}
+        china_grouped[pk]["values"].append(float(r[1]))
+        if str(r[0]) > china_grouped[pk]["latest_date"]:
+            china_grouped[pk]["latest_date"] = str(r[0])
 
     all_periods = sorted(
         set(list(agrocel_grouped.keys()) + list(cif_import_grouped.keys()) + list(fob_export_grouped.keys())),
@@ -340,7 +348,8 @@ def get_price_benchmarks(db: Session, frequency: str = "monthly") -> Dict[str, A
         fob = fob_export_grouped.get(pk, {"qty_mt": 0.0, "val_usd": 0.0})
         fob_price = round(fob["val_usd"] / fob["qty_mt"], 1) if fob["qty_mt"] > 0 else None
 
-        ch_vals = china_grouped.get(pk, [])
+        ch_meta = china_grouped.get(pk, {"values": []})
+        ch_vals = ch_meta.get("values", [])
         china_spot = round(sum(ch_vals) / len(ch_vals), 1) if ch_vals else None
 
         timeline.append({
@@ -383,49 +392,40 @@ def get_price_benchmarks(db: Session, frequency: str = "monthly") -> Dict[str, A
             "price_inr_kg": price_inr_kg
         })
 
-    # Domestic Pricing Headroom Calculation
-    headroom_rate = get_usd_inr_rate(period_key=cur_p["period"] if cur_p else None)
-    if cur_p and cur_p.get("agrocel_realization_inr_mt") and cur_p.get("cif_india_import_parity_usd_mt"):
-        ag_inr_mt = cur_p["agrocel_realization_inr_mt"]
-        cif_usd_mt = cur_p["cif_india_import_parity_usd_mt"]
-        ag_inr_kg = round(ag_inr_mt / 1000.0, 1)
-        import_inr_kg = round((cif_usd_mt * headroom_rate) / 1000.0, 1)
-        headroom_inr_kg = round(import_inr_kg - ag_inr_kg, 1)
-        headroom_pct = round((headroom_inr_kg / import_inr_kg) * 100.0, 1) if import_inr_kg > 0 else 0.0
-        headroom_usd_mt = round(cif_usd_mt - (cur_p["agrocel_realization_usd_mt"] or 0), 1)
-        status_label = f"SAFE BUFFER: Agrocel ₹{headroom_inr_kg}/kg below import parity" if headroom_inr_kg > 0 else f"RISK: Agrocel ₹{abs(headroom_inr_kg)}/kg above import parity"
-        is_safe = headroom_inr_kg > 0
-    else:
-        ag_inr_kg = None
-        import_inr_kg = None
-        headroom_inr_kg = None
-        headroom_pct = None
-        headroom_usd_mt = None
-        status_label = "Headroom unavailable — incomplete source records"
-        is_safe = False
+    # Canonical Domestic Pricing Cushion Calculation (A1)
+    from .services.arbitrage_service import calculate_canonical_cushion
+    cur_pk = cur_p["period"] if cur_p else None
+    headroom_rate = get_usd_inr_rate(period_key=cur_pk)
+    cif_val = cur_p.get("cif_india_import_parity_usd_mt") if cur_p else None
+    ag_inr_mt = cur_p.get("agrocel_realization_inr_mt") if cur_p else None
+    ag_inr_kg = round(ag_inr_mt / 1000.0, 1) if ag_inr_mt else None
 
-    domestic_pricing_headroom = {
-        "agrocel_price_inr_kg": ag_inr_kg,
-        "import_parity_inr_kg": import_inr_kg,
-        "headroom_inr_kg": headroom_inr_kg,
-        "headroom_usd_mt": headroom_usd_mt,
-        "headroom_pct": headroom_pct,
-        "is_safe_buffer": is_safe,
-        "status_label": status_label,
-        "currency_metadata": get_rate_metadata(period_key=cur_p["period"] if cur_p else None)
-    }
+    cur_cif_meta = cif_import_grouped.get(cur_pk, {})
+    cur_fob_meta = fob_export_grouped.get(cur_pk, {})
+    cur_ch_meta = china_grouped.get(cur_pk, {})
+    cur_ag_meta = agrocel_grouped.get(cur_pk, {})
+
+    domestic_pricing_headroom = calculate_canonical_cushion(
+        cif_usd_mt=cif_val,
+        agrocel_realization_inr_kg=ag_inr_kg,
+        fx_rate=headroom_rate,
+        fx_date=cur_pk,
+        cif_period=cur_pk,
+        realization_period=cur_pk
+    )
+    domestic_pricing_headroom["currency_metadata"] = get_rate_metadata(period_key=cur_pk)
 
     # Dynamic, evidence-grounded AI price interpretation
     if cur_p and cur_p.get("cif_india_import_parity_usd_mt"):
         cur_cif = cur_p["cif_india_import_parity_usd_mt"]
-        cur_ag_usd = cur_p.get("agrocel_realization_usd_mt")
-        spread_text = f"at a ${abs(price_diff):.0f}/MT discount to landed CIF import parity" if (price_diff and price_diff < 0) else f"at a ${price_diff:.0f}/MT premium to landed CIF parity" if (price_diff and price_diff > 0) else "in line with landed import parity"
+        cur_landed_parity = domestic_pricing_headroom.get("landed_parity_inr_kg")
+        cur_cushion = domestic_pricing_headroom.get("headroom_inr_kg")
+        spread_text = f"at a ${abs(price_diff):.0f}/MT discount to CIF import parity" if (price_diff and price_diff < 0) else f"at a ${price_diff:.0f}/MT premium to CIF parity" if (price_diff and price_diff > 0) else "in line with CIF import parity"
         dynamic_ai_narrative = (
-            f"International Bromine prices are tracking at ${cur_cif:,.1f}/MT CIF India Landed Import Parity. "
-            f"Agrocel's realized selling price currently trades {spread_text} "
-            f"(Agrocel: ₹{ag_inr_kg}/kg vs Landed CIF: ₹{import_inr_kg}/kg eq using contemporary RBI rate {headroom_rate:.2f} INR/USD). "
-            f"This delivers a ₹{headroom_inr_kg}/kg domestic discount buffer that reinforces domestic volume retention with Indian agrochemical "
-            f"and pharmaceutical synthesisers, defending domestic market share against foreign merchant imports."
+            f"International Bromine prices are tracking at ${cur_cif:,.1f}/MT CIF India port parity. "
+            f"True customer-gate landed parity (including statutory duties and domestic freight) is ₹{cur_landed_parity}/kg. "
+            f"Agrocel delivered realization sits at ₹{ag_inr_kg}/kg, providing an insulated domestic cushion of ₹{cur_cushion}/kg "
+            f"against imported spot liquid bromine."
         )
     else:
         dynamic_ai_narrative = "Price interpretation unavailable — insufficient verified price benchmark records."
@@ -442,7 +442,7 @@ def get_price_benchmarks(db: Session, frequency: str = "monthly") -> Dict[str, A
             "agrocel_formula": "Average Invoice Price = Total Net Invoice Sales Value (INR) / Total Net Invoiced Quantity (MT), excluding cancellations and returns."
         },
         "latest_metrics": {
-            "period": cur_p["period"] if cur_p else "Current",
+            "period": cur_pk or "Current",
             "agrocel_weighted_realization_inr_mt": cur_p["agrocel_realization_inr_mt"] if cur_p else None,
             "agrocel_weighted_realization_usd_mt": cur_p["agrocel_realization_usd_mt"] if cur_p else None,
             "cif_india_import_parity_usd_mt": cur_p["cif_india_import_parity_usd_mt"] if cur_p else None,
@@ -450,6 +450,17 @@ def get_price_benchmarks(db: Session, frequency: str = "monthly") -> Dict[str, A
             "china_spot_benchmark_usd_mt": cur_p["china_spot_benchmark_usd_mt"] if cur_p else None,
             "agrocel_spread_vs_cif_usd_mt": price_diff,
             "agrocel_spread_pct": spread_pct,
+            "import_shipment_count": cur_cif_meta.get("count", 0),
+            "import_volume_mt": round(cur_cif_meta.get("qty_mt", 0.0), 1),
+            "export_shipment_count": cur_fob_meta.get("count", 0),
+            "export_volume_mt": round(cur_fob_meta.get("qty_mt", 0.0), 1),
+            "cif_as_of_date": cur_cif_meta.get("latest_date"),
+            "china_spot_as_of_date": cur_ch_meta.get("latest_date"),
+            "realization_as_of_date": cur_ag_meta.get("latest_date"),
+            "fob_export_as_of_date": cur_fob_meta.get("latest_date"),
+            "fx_rate": headroom_rate,
+            "fx_date": cur_pk,
+            "forecast_origin_period": cur_pk,
             "data_status": "verified" if (cur_p and cur_p.get("cif_india_import_parity_usd_mt")) else "unavailable"
         },
         "domestic_pricing_headroom": domestic_pricing_headroom,
@@ -777,6 +788,8 @@ def get_forecasts_overview(db: Session) -> Dict[str, Any]:
         interp = "Forecast unavailable — no validated model run found (insufficient historical data)."
 
     return {
+        "forecast_origin": run_res.get("forecast_origin", "2026-02"),
+        "track_record": run_res.get("track_record", []),
         "price_outlook": {
             "direction": "MODERATELY BULLISH / STABILIZING AT ELEVATED LEVELS" if pts else "UNAVAILABLE",
             "forecast_range_usd_mt": fr_str,

@@ -35,11 +35,11 @@ export function PricingArbitrageCockpit({ initialCifUsd, initialFx }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   // Interactive Simulation Controls
-  const [cifUsd, setCifUsd] = useState<number>(initialCifUsd || 2400);
-  const [fxRate, setFxRate] = useState<number>(initialFx || 86.8);
+  const [cifUsd, setCifUsd] = useState<number>(initialCifUsd || 3038.9);
+  const [fxRate, setFxRate] = useState<number>(initialFx || 86.25);
   const [bcdPct, setBcdPct] = useState<number>(7.5);
-  const [portHandling, setPortHandling] = useState<number>(2.5);
-  const [inlandFreight, setInlandFreight] = useState<number>(3.0);
+  const [portHandling, setPortHandling] = useState<number>(1.5);
+  const [inlandFreight, setInlandFreight] = useState<number>(3.5);
   const [localDiscount, setLocalDiscount] = useState<number>(6.0);
 
   // Fetch initial cockpit data

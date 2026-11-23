@@ -20,7 +20,7 @@ if sys.platform == "win32":
 
 BASE_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = BASE_DIR / "backend"
-FRONTEND_DIR = BASE_DIR / "frontend"
+    FRONTEND_DIR = BASE_DIR / "frontend"
 
 processes = []
 def stream_output(process, prefix, color_code):

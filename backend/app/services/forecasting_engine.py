@@ -184,8 +184,9 @@ def train_and_forecast_econometric(
         last_day = (date(next_m_y, next_m_m, 1) - timedelta(days=1)).day
         eom_date = date(fy, fm, last_day)
 
+        pred_period = f"{fy:04d}-{fm:02d}"
         predictions.append({
-            "period": f"{fy:04d}-{fm:02d}",
+            "period": pred_period,
             "label": dt_forecast.strftime("%b %y"),
             "date": eom_date.strftime("%Y-%m-%d"),
             "display_date": eom_date.strftime("%A, %B %d, %Y"),
@@ -193,6 +194,8 @@ def train_and_forecast_econometric(
             "predicted_price": round(pred_val / 1000.0, 2),  # in USD/kg
             "lower_bound_usd_80": round(pred_val - error_margin_80, 1),
             "upper_bound_usd_80": round(pred_val + error_margin_80, 1),
+            "lower_bound_usd_95": round(pred_val - error_margin_95, 1),
+            "upper_bound_usd_95": round(pred_val + error_margin_95, 1),
             "lower_bound_usd": round(pred_val - error_margin_95, 1),
             "upper_bound_usd": round(pred_val + error_margin_95, 1),
             "confidence_level": 0.95,
@@ -200,11 +203,13 @@ def train_and_forecast_econometric(
             "type": "PERSISTED_ECONOMETRIC_MODEL"
         })
 
+    forecast_origin_period = f"{latest_year:04d}-{latest_month:02d}"
     model_metadata = {
         "model_name": MODEL_NAME,
         "model_version": MODEL_VERSION,
         "algorithm": "Damped-Trend Holt Exponential Smoothing with Empirical Residual Bounds",
-        "training_data_cutoff": f"{latest_year:04d}-{latest_month:02d}",
+        "training_data_cutoff": forecast_origin_period,
+        "forecast_origin": forecast_origin_period,
         "generation_timestamp": datetime.utcnow().isoformat(),
         "forecast_horizon_months": forecast_horizon,
         "input_dataset_version": f"DB-TRADE-HS280130-{latest_year:04d}{latest_month:02d}",
@@ -256,18 +261,46 @@ def get_persisted_forecast_run(db: Session, horizon: int = 6) -> Dict[str, Any]:
     min_idx = all_prices.index(min(all_prices)) if all_prices else 0
 
     latest_h = historical[-1]
+    origin_period = latest_h["date"][:7]
+
+    # Evaluate track record for past forecast periods where actuals now exist (A6)
+    track_record = []
+    historical_map = {h["date"][:7]: h["avg_unit_value_usd_mt"] for h in historical}
+    
+    for p in forecast_res["predictions"]:
+        p_period = p.get("period", "")
+        if p_period in historical_map:
+            act_val = historical_map[p_period]
+            pred_val = p.get("predicted_cif_usd_mt", 0.0)
+            err_pct = round(((pred_val - act_val) / act_val) * 100.0, 1) if act_val > 0 else 0.0
+            track_record.append({
+                "period": p_period,
+                "label": p.get("label", p_period),
+                "forecast_cif_usd_mt": pred_val,
+                "actual_cif_usd_mt": act_val,
+                "error_pct": err_pct,
+                "status": "VALIDATED"
+            })
+
+    track_record_reason = None
+    if not track_record:
+        track_record_reason = "No post-forecast actual observations recorded yet (forecast covers forward horizons)."
 
     return {
         "status": "SUCCESS",
         "model_title": "Monthly Average CIF Price in India & Forecast Trend",
         "unit": "USD / kg",
         "unit_bulk": "USD / MT",
+        "forecast_origin": origin_period,
+        "track_record": track_record,
+        "track_record_reason": track_record_reason,
         "model_metadata": forecast_res["model_metadata"],
         "historical": [
             {
                 "date": h["date"],
                 "month_label": h["month_label"],
                 "avg_unit_value_usd": h["avg_unit_value_usd_kg"],
+                "avg_unit_value_usd_kg": h["avg_unit_value_usd_kg"],
                 "avg_unit_value_usd_mt": h["avg_unit_value_usd_mt"],
                 "volume_mt": h["volume_mt"]
             }

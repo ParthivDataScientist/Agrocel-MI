@@ -66,4 +66,45 @@ export const getArbitrageCockpit = (params?: {
   return request<import('./types').ArbitrageCockpitData>(`/pricing/arbitrage-cockpit${qs}`);
 };
 
+export const getMarketForecast = () =>
+  request<{
+    status: string;
+    message?: string;
+    model_metadata?: {
+      model_name: string;
+      model_version: string;
+      algorithm: string;
+      training_data_cutoff: string;
+      generation_timestamp: string;
+      forecast_horizon_months: number;
+      sample_size_months: number;
+      evaluation_metrics: {
+        mae_usd_mt: number;
+        rmse_usd_mt: number;
+        mape_pct: number;
+      };
+    };
+    historical: Array<{
+      date: string;
+      month_label: string;
+      avg_unit_value_usd_mt: number;
+      avg_unit_value_usd_kg: number;
+      volume_mt: number;
+    }>;
+    predictions: Array<{
+      period: string;
+      label: string;
+      date: string;
+      display_date: string;
+      predicted_cif_usd_mt: number;
+      predicted_price: number;
+      lower_bound_usd: number;
+      upper_bound_usd: number;
+      lower_bound_usd_80?: number;
+      upper_bound_usd_80?: number;
+      confidence_level: number;
+    }>;
+  }>('/market/forecast');
+
+
 

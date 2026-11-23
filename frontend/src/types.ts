@@ -30,7 +30,7 @@ export interface DataGroundingItem {
   methodology?: string;
 }
 export interface ExecutiveBrief { id:number;brief_type:string;product:string;period_start:string;period_end:string;generated_at:string;generated_by:string;overall_market_direction:string;status:string;market_narrative?:MarketNarrativeData|null;executive_summary:string;why_it_matters?:string;management_attention?:string;source_count:number;sections?:ExecutiveBriefSection[];citations?:ExecutiveBriefCitation[];data_grounding?:DataGroundingItem[] }
-export interface DashboardData { overview:Overview;prices:PriceRecord[];trade:TradeRecord[];sales:SalesRecord[];competitors:Competitor[];stocks:StockRecord[];intelligence:IntelligenceItem[];brief?:ExecutiveBrief|null }
+export interface DashboardData { overview:Overview;prices:PriceRecord[];trade:TradeRecord[];sales:SalesRecord[];competitors:Competitor[];stocks:StockRecord[];intelligence:IntelligenceItem[];brief?:ExecutiveBrief|null;curated_news?:CuratedNewsItem[] }
 export type DateRangeKey='30d'|'90d'|'6m'|'1y'|'all';
 
 export interface NewsIntelligencePayload {
@@ -306,9 +306,21 @@ export interface Section1PriceBenchmarks {
     fob_india_export_price_usd_mt: number;
     china_spot_benchmark_usd_mt: number;
     agrocel_spread_vs_cif_usd_mt: number;
+    import_shipment_count?: number;
+    import_volume_mt?: number;
+    export_shipment_count?: number;
+    export_volume_mt?: number;
+    cif_as_of_date?: string;
+    china_spot_as_of_date?: string;
+    realization_as_of_date?: string;
+    fob_export_as_of_date?: string;
+    forecast_origin_period?: string;
   };
   domestic_pricing_headroom?: {
+    basis?: string;
     agrocel_price_inr_kg: number;
+    cif_usd_mt?: number;
+    cif_inr_kg?: number;
     import_parity_inr_kg: number;
     headroom_inr_kg: number;
     headroom_usd_mt: number;
@@ -317,6 +329,16 @@ export interface Section1PriceBenchmarks {
     status_label: string;
     inr_usd_exchange_rate?: number;
     exchange_rate_source?: string;
+    fx_date?: string;
+    cif_period?: string;
+    realization_period?: string;
+    cif_as_of_date?: string;
+    china_spot_as_of_date?: string;
+    realization_as_of_date?: string;
+    fob_export_as_of_date?: string;
+    forecast_origin_period?: string;
+    import_shipment_count?: number;
+    export_shipment_count?: number;
   };
   recent_import_deals?: Array<{
     date: string;
@@ -663,11 +685,26 @@ export interface PriceForecastPoint {
   predicted_cif_usd_mt: number;
   lower_bound_usd: number;
   upper_bound_usd: number;
+  lower_bound_usd_80?: number;
+  upper_bound_usd_80?: number;
+  lower_bound_usd_95?: number;
+  upper_bound_usd_95?: number;
   confidence: number;
   type: string;
 }
 
+export interface ForecastTrackRecordPoint {
+  period: string;
+  predicted_cif_usd_mt: number;
+  actual_cif_usd_mt: number | null;
+  error_usd_mt: number | null;
+  error_pct: number | null;
+  status: 'VERIFIED' | 'AWAITING_CUSTOMS';
+}
+
 export interface Section8Forecasts {
+  forecast_origin?: string;
+  track_record?: ForecastTrackRecordPoint[];
   price_outlook: {
     direction: string;
     forecast_range_usd_mt: string;
@@ -792,6 +829,8 @@ export interface ArbitrageCockpitData {
     default_port_handling_inr_kg: number;
     default_inland_freight_inr_kg: number;
     agrocel_latest_realization_inr_kg: number;
+    latest_cif_shipments?: number;
+    latest_cif_volume_mt?: number;
   };
   simulation_parameters: {
     cif_usd_mt: number;
@@ -803,6 +842,37 @@ export interface ArbitrageCockpitData {
   };
   breakdown: LandedParityBreakdown;
   negotiation_corridor: NegotiationCorridor;
+  canonical_cushion?: {
+    basis: string;
+    agrocel_price_inr_kg: number;
+    cif_usd_mt: number;
+    cif_inr_kg: number;
+    import_parity_inr_kg: number;
+    headroom_inr_kg: number;
+    headroom_usd_mt: number;
+    headroom_pct: number;
+    is_safe_buffer: boolean;
+    status_label: string;
+    inr_usd_exchange_rate: number;
+    exchange_rate_source: string;
+    fx_date?: string;
+    cif_period?: string;
+    realization_period?: string;
+  };
+  breakeven?: {
+    cif_usd_mt: number | null;
+    pct_drop_to_breakeven: number | null;
+    fx_inr_usd: number | null;
+    parity_at_zero_duty_inr_kg: number;
+    cif_24m_low_usd_mt?: number | null;
+    distance_to_24m_low_usd_mt?: number | null;
+  };
+  stats_12m?: {
+    spread_current: number | null;
+    spread_12m_min: number | null;
+    spread_12m_max: number | null;
+    spread_12m_avg: number | null;
+  };
   historical_spread_series: ArbitrageSpreadPoint[];
 }
 

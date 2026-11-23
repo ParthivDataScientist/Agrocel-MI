@@ -22,6 +22,7 @@ import { NewsCompetitorsPage } from './pages/NewsCompetitorsPage';
 import { AskIntelligencePage } from './pages/AskIntelligencePage';
 
 import { parseHash, navigateTo, type AppRoute, type RouteState } from './navigation';
+import { PageTransition } from './components/PageTransition';
 import './style.css';
 
 function App() {
@@ -111,7 +112,7 @@ function App() {
             <ErrorState retry={load} />
           </div>
         ) : (
-          <>
+          <PageTransition routeKey={routeState.route + (routeState.subTab ? `-${routeState.subTab}` : '')}>
             {routeState.route === 'overview' && data && (
               <OverviewPage
                 data={data}
@@ -211,7 +212,7 @@ function App() {
             {routeState.route === 'data-coverage' && (
               <DataSourcesPage onBackToDashboard={() => handleNavigate('overview')} />
             )}
-          </>
+          </PageTransition>
         )}
       </main>
 

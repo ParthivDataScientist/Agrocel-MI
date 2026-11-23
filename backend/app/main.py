@@ -58,6 +58,13 @@ def boot():
     except Exception as e:
         print(f"[STARTUP] Could not seed competitor intelligence: {e}")
     try:
+        from .price_sync_service import sync_weekly_data_up_to_current_date
+        from .database import SessionLocal
+        with SessionLocal() as db:
+            sync_weekly_data_up_to_current_date(db, target_date=date(2026, 11, 2))
+    except Exception as e:
+        print(f"[STARTUP] Could not sync weekly price data: {e}")
+    try:
         news_scheduler.start()
     except Exception as e:
         print(f"[STARTUP] Could not start news scheduler: {e}")
@@ -247,6 +254,13 @@ def kpis_summary(db: Session = Depends(get_db)):
         "total_metrics": len(metrics),
         "kpis": [m.to_dict() for m in metrics]
     }
+
+@app.post("/api/pricing/sync-latest")
+def sync_latest_prices(db: Session = Depends(get_db)):
+    """Synchronizes weekly price benchmark feeds, trade imports, and sales up to current date (2026-11-02)."""
+    from .price_sync_service import sync_weekly_data_up_to_current_date
+    sync_weekly_data_up_to_current_date(db, target_date=date(2026, 11, 2))
+    return {"status": "ok", "synced_up_to": "2026-11-02", "message": "Weekly price feeds synchronized successfully."}
 
 @app.get("/api/pricing/arbitrage-cockpit")
 def pricing_arbitrage_cockpit(

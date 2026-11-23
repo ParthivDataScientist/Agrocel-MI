@@ -312,7 +312,7 @@ export function SupplyCapacityPage({ data, activeSectionAnchor, onNavigate }: Pr
           if (part.startsWith('**') && part.endsWith('**')) {
             return <strong key={index} className="supply-bold-highlight">{part.slice(2, -2)}</strong>;
           }
-          return part;
+          return <span key={index}>{part}</span>;
         })}
       </>
     );
