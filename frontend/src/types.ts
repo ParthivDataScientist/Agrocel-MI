@@ -132,6 +132,7 @@ export interface DataSourcesSummary {
     month_start: string;
     month_end: string;
     common_date: string;
+    target_cutoff?: string;
     explanation: string;
     overlap_coverage_pct: number;
   };
@@ -315,6 +316,8 @@ export interface Section1PriceBenchmarks {
     realization_as_of_date?: string;
     fob_export_as_of_date?: string;
     forecast_origin_period?: string;
+    fx_date?: string;
+    data_status?: string;
   };
   domestic_pricing_headroom?: {
     basis?: string;
@@ -876,6 +879,111 @@ export interface ArbitrageCockpitData {
   historical_spread_series: ArbitrageSpreadPoint[];
 }
 
+export interface PricingDecisionOutcome {
+  status: string;
+  reporting_cutoff: string;
+  common_reporting_period: string;
+  has_customs_lag: boolean;
+  customs_lag_explanation: string;
+  market_benchmark: {
+    china_spot_usd_mt: number;
+    china_spot_inr_kg: number;
+    as_of_date: string;
+    source: string;
+    trend: string;
+  };
+  india_import_parity: {
+    cif_inbound_usd_mt: number;
+    assessed_cif_inr_kg: number;
+    customs_duty_inr_kg: number;
+    port_handling_inr_kg: number;
+    inland_freight_inr_kg: number;
+    true_landed_parity_inr_kg: number;
+    true_landed_parity_usd_mt: number;
+    basis: string;
+  };
+  agrocel_realization: {
+    contemporary_period: string;
+    contemporary_inr_kg: number;
+    contemporary_usd_mt: number;
+    cutoff_period: string;
+    cutoff_inr_kg: number;
+    cutoff_usd_mt: number;
+    pricing_basis: string;
+  };
+  pricing_headroom: {
+    contemporary_headroom_inr_kg: number;
+    contemporary_headroom_pct: number;
+    cutoff_headroom_inr_kg: number;
+    cutoff_headroom_pct: number;
+    cushion_status: string;
+    break_even_cif_usd_mt: number | null;
+    pct_drop_to_breakeven: number | null;
+    break_even_fx_rate: number | null;
+  };
+  market_position: {
+    position_tag: string;
+    summary: string;
+    comparison_basis: string;
+  };
+  pricing_implications: {
+    room_to_improve_realization: string;
+    import_threat_level: string;
+    import_threat_explanation: string;
+    external_benchmark_trend: string;
+    external_benchmark_explanation: string;
+    uncertainty_and_risks: string[];
+  };
+  recommended_action: {
+    action_code: string;
+    action_title: string;
+    strategic_posture: string;
+    defensible_price_corridor: {
+      floor_inr_kg: number;
+      target_inr_kg: number;
+      ceiling_inr_kg: number;
+      floor_inr_mt: number;
+      target_inr_mt: number;
+      ceiling_inr_mt: number;
+      preserves_cushion_inr_kg: number;
+      preserves_cushion_pct: number;
+    };
+    business_rationale: string;
+    confidence_level: string;
+    governance_rule: string;
+  };
+  domestic_competitor_pricing?: {
+    archean_chemical: {
+      name: string;
+      realized_price_usd_mt: number;
+      realized_price_inr_kg: number;
+      period: string;
+      sales_volume_mt: number;
+      ebitda_margin_pct: number;
+      plant_location: string;
+      source: string;
+    };
+    satyesh_brinechem: {
+      name: string;
+      realized_price_usd_mt: number;
+      realized_price_inr_kg: number;
+      period: string;
+      sales_volume_mt: number;
+      ebitda_margin_pct: number;
+      plant_location: string;
+      source: string;
+    };
+    peer_average: {
+      realized_price_inr_kg: number;
+      realized_price_usd_mt: number;
+      agrocel_aug_vs_archean_inr_kg: number;
+      agrocel_aug_vs_satyesh_inr_kg: number;
+      agrocel_target_vs_archean_inr_kg: number;
+      commercial_implication: string;
+    };
+  };
+}
+
 export interface ExportRadarManifestItem {
   id: number;
   trade_date: string;
@@ -926,6 +1034,131 @@ export interface CompetitorExportRadarData {
   summary: ExportRadarSummary;
   monthly_series: ExportRadarMonthlyPoint[];
   recent_manifests: ExportRadarManifestItem[];
+}
+
+// Pricing Intelligence 2.0 Interfaces
+export interface PricingBenchmark {
+  id: string;
+  name: string;
+  pricing_basis: string;
+  observation_date: string;
+  period: string;
+  price_usd_mt: number;
+  price_inr_kg: number;
+  spread_vs_agrocel_inr_kg: number;
+  spread_vs_agrocel_pct: number;
+  spread_meaning: string;
+  source: string;
+}
+
+export interface PricingLandscapeResponse {
+  status: string;
+  reporting_cutoff: string;
+  fx_rate: number;
+  benchmarks: PricingBenchmark[];
+}
+
+export interface HistoricalMonthlyPoint {
+  period: string;
+  price_usd_mt: number;
+  price_inr_kg: number;
+  min_usd_mt: number;
+  max_usd_mt: number;
+  samples: number;
+}
+
+export interface HistoricalCycleStats {
+  all_time_peak_usd_mt: number;
+  all_time_peak_period: string;
+  cycle_trough_usd_mt: number;
+  cycle_trough_period: string;
+  current_price_usd_mt: number;
+  current_period: string;
+  drawdown_from_peak_pct: number;
+  recovery_from_trough_pct: number;
+  volatility_30d_pct: number;
+  momentum_mom_pct: number;
+  momentum_qoq_pct: number;
+  momentum_yoy_pct: number;
+  phase: string;
+}
+
+export interface PricingHistoricalContextResponse {
+  status: string;
+  monthly_series: HistoricalMonthlyPoint[];
+  cycle_statistics: HistoricalCycleStats;
+}
+
+export interface PricingDriverItem {
+  id: number;
+  title: string;
+  summary: string;
+  event_date: string;
+  category: string;
+  impact_level: string;
+  pricing_direction: 'BULLISH' | 'BEARISH' | 'NEUTRAL';
+  verification_status: 'VERIFIED_EVENT' | 'MARKET_INTERPRETATION';
+  source_authority: string;
+}
+
+export interface PricingDriversResponse {
+  status: string;
+  total_drivers: number;
+  drivers: PricingDriverItem[];
+}
+
+export interface PricingScenarioItem {
+  id: string;
+  name: string;
+  probability: string;
+  cif_assumption_usd_mt: number;
+  fx_rate: number;
+  effective_duty_pct: number;
+  port_freight_inr_kg: number;
+  true_landed_inr_kg: number;
+  target_floor_inr_kg: number;
+  target_contract_inr_kg: number;
+  target_ceiling_inr_kg: number;
+  margin_expansion_inr_kg: number;
+  cushion_preserved_inr_kg: number;
+  cushion_preserved_pct: number;
+  catalysts: string;
+  recommended_strategy: string;
+}
+
+export interface PricingScenariosResponse {
+  status: string;
+  base_realization_inr_kg: number;
+  scenarios: PricingScenarioItem[];
+  domestic_competitors?: {
+    archean_chemical: {
+      name: string;
+      realized_price_usd_mt: number;
+      realized_price_inr_kg: number;
+      period: string;
+      sales_volume_mt?: number;
+      ebitda_margin_pct?: number;
+      plant_location?: string;
+      source: string;
+    };
+    satyesh_brinechem: {
+      name: string;
+      realized_price_usd_mt: number;
+      realized_price_inr_kg: number;
+      period: string;
+      sales_volume_mt?: number;
+      ebitda_margin_pct?: number;
+      plant_location?: string;
+      source: string;
+    };
+    peer_average: {
+      realized_price_inr_kg: number;
+      realized_price_usd_mt: number;
+      agrocel_discount_vs_archean_inr_kg: number;
+      agrocel_target_vs_archean_inr_kg: number;
+      commercial_takeaway: string;
+    };
+  };
 }
 
 

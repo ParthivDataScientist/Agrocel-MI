@@ -186,6 +186,18 @@ Open your browser at `http://localhost:5173`.
 
 ---
 
+## Architectural & Audit Deliverables
+
+Comprehensive technical and business governance reports produced during the full-stack audit:
+
+1. [Full-Stack Audit Report (`reports/FULL_STACK_AUDIT.md`)](file:///d:/Parthiv/Market%20Intelligence/reports/FULL_STACK_AUDIT.md): Complete component-level frontend, backend, pipeline, and risk assessment.
+2. [Application Architecture Map (`reports/APPLICATION_ARCHITECTURE.md`)](file:///d:/Parthiv/Market%20Intelligence/reports/APPLICATION_ARCHITECTURE.md): Full system topology, page-by-page API dependency matrix, database schemas, and AI retrieval flow.
+3. [Implementation & Optimization Plan (`reports/IMPLEMENTATION_PLAN.md`)](file:///d:/Parthiv/Market%20Intelligence/reports/IMPLEMENTATION_PLAN.md): Prioritized issues, solutions, sequence, and risk mitigation.
+4. [Data Coverage & Veracity Audit (`reports/DATA_COVERAGE_AUDIT.md`)](file:///d:/Parthiv/Market%20Intelligence/reports/DATA_COVERAGE_AUDIT.md): Dataset date spans, August 2026 target cutoff reconciliation, and zero-fabrication protocol.
+5. [Testing & Verification Report (`reports/TESTING_REPORT.md`)](file:///d:/Parthiv/Market%20Intelligence/reports/TESTING_REPORT.md): Complete test run results (39/39 passing tests), end-to-end question verification, and QA sign-off stamp.
+
+---
+
 ## Security & Confidentiality
 
 - **Customer Masking**: Confidential internal customer names in `sales_records` are masked (`Protected Commercial Client #ID`) to prevent exposure of sensitive commercial counterparties.

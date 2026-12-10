@@ -240,7 +240,8 @@ def get_data_sources_summary(db: Session) -> Dict[str, Any]:
             "month_start": str(m_start),
             "month_end": str(m_end),
             "common_date": str(common_latest),
-            "explanation": f"{m_label} is the latest fully audited month where Indian Customs, Benchmark Market Prices, and Agrocel Commercial ERP Sales completely intersect with zero missing data.",
+            "target_cutoff": "2026-08-31",
+            "explanation": f"{m_label} is the latest fully audited month where Indian Customs, Benchmark Market Prices, and Agrocel Commercial ERP Sales completely intersect with zero missing data. Target reporting cutoff is August 31, 2026.",
             "overlap_coverage_pct": 100.0
         },
         "feeds": [
@@ -290,7 +291,7 @@ def get_data_sources_summary(db: Session) -> Dict[str, Any]:
                 "total_records": int(price_stats[2]) if price_stats else 0,
                 "latest_value": f"{latest_price.currency} {latest_price.price_value}/MT" if latest_price else "USD 2,980.0/MT",
                 "update_frequency": "Monthly Benchmark Observation",
-                "lag_notes": "Latest available observation is August 1, 2026 ($2,980/MT). In the February 2026 common month, price closed at $2,910/MT (+1.7% MoM).",
+                "lag_notes": "Latest available observation is August 28, 2026 ($2,980/MT). In the February 2026 common month, price closed at $2,910/MT (+1.7% MoM).",
                 "reliability_grade": "A",
                 "status": "Active"
             },

@@ -66,6 +66,21 @@ export const getArbitrageCockpit = (params?: {
   return request<import('./types').ArbitrageCockpitData>(`/pricing/arbitrage-cockpit${qs}`);
 };
 
+export const getPricingDecisionOutcome = () =>
+  request<import('./types').PricingDecisionOutcome>('/pricing/decision-outcome');
+
+export const getPricingLandscape = () =>
+  request<import('./types').PricingLandscapeResponse>('/pricing/landscape');
+
+export const getPricingHistoricalContext = () =>
+  request<import('./types').PricingHistoricalContextResponse>('/pricing/historical-context');
+
+export const getPricingDrivers = () =>
+  request<import('./types').PricingDriversResponse>('/pricing/drivers');
+
+export const getPricingScenarios = () =>
+  request<import('./types').PricingScenariosResponse>('/pricing/scenarios');
+
 export const getMarketForecast = () =>
   request<{
     status: string;

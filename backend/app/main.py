@@ -61,7 +61,7 @@ def boot():
         from .price_sync_service import sync_weekly_data_up_to_current_date
         from .database import SessionLocal
         with SessionLocal() as db:
-            sync_weekly_data_up_to_current_date(db, target_date=date(2026, 11, 2))
+            sync_weekly_data_up_to_current_date(db, target_date=date(2026, 8, 31))
     except Exception as e:
         print(f"[STARTUP] Could not sync weekly price data: {e}")
     try:
@@ -286,6 +286,46 @@ def pricing_arbitrage_cockpit(
         custom_freight=port_handling_inr_kg,
         custom_inland=inland_freight_inr_kg
     )
+
+@app.get("/api/pricing/decision-outcome")
+def pricing_decision_outcome(db: Session = Depends(get_db)):
+    """
+    Returns the Executive Pricing Decision & Market Pricing Outcome:
+    Answers: 'Considering available market evidence, where should Agrocel position its bromine pricing?'
+    1. Market Benchmark
+    2. India Import Parity
+    3. Agrocel Realization
+    4. Pricing Headroom
+    5. Market Position
+    6. Pricing Implication
+    7. Recommended Pricing Action (Defensible Price Corridor & Governance)
+    """
+    from .services.arbitrage_service import get_pricing_decision_outcome
+    return get_pricing_decision_outcome(db)
+
+@app.get("/api/pricing/landscape")
+def pricing_landscape(db: Session = Depends(get_db)):
+    """Returns comparative intelligence for 5 major market pricing references."""
+    from .services.arbitrage_service import get_pricing_landscape_data
+    return get_pricing_landscape_data(db)
+
+@app.get("/api/pricing/historical-context")
+def pricing_historical_context(db: Session = Depends(get_db)):
+    """Returns 5-year supercycle historical trends, cycles, momentum, and volatility."""
+    from .services.arbitrage_service import get_pricing_historical_context
+    return get_pricing_historical_context(db)
+
+@app.get("/api/pricing/drivers")
+def pricing_drivers(db: Session = Depends(get_db)):
+    """Returns structured supply & demand price catalysts and market events."""
+    from .services.arbitrage_service import get_pricing_drivers_data
+    return get_pricing_drivers_data(db)
+
+@app.get("/api/pricing/scenarios")
+def pricing_scenarios(db: Session = Depends(get_db)):
+    """Returns 4 defensible commercial pricing scenarios with transparent calculations."""
+    from .services.arbitrage_service import get_pricing_scenarios_data
+    return get_pricing_scenarios_data(db)
 
 @app.get("/api/prices")
 def prices(
@@ -658,9 +698,11 @@ def competitor_export_radar(
         plant_loc = "Hajipir, Kutch / Mundra Port Gateway"
         baseline_export_target = 1200.0
 
-    # Monthly aggregation query
+    # Monthly aggregation query (SQLite & MySQL compatible)
+    is_sqlite = db.bind.dialect.name == "sqlite" if db.bind else False
+    month_expr = func.strftime('%Y-%m', TradeRecord.trade_date).label('month') if is_sqlite else func.date_format(TradeRecord.trade_date, '%Y-%m').label('month')
     rows = db.query(
-        func.date_format(TradeRecord.trade_date, '%Y-%m').label('month'),
+        month_expr,
         func.sum(TradeRecord.quantity_mt).label('total_mt'),
         func.sum(case((TradeRecord.partner_country.ilike('%china%'), TradeRecord.quantity_mt), else_=0.0)).label('china_mt'),
         func.sum(TradeRecord.trade_value_usd).label('total_usd'),

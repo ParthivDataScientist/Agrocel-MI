@@ -20,7 +20,7 @@ if sys.platform == "win32":
 
 BASE_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = BASE_DIR / "backend"
-    FRONTEND_DIR = BASE_DIR / "frontend"
+FRONTEND_DIR = BASE_DIR / "frontend"
 
 processes = []
 def stream_output(process, prefix, color_code):
@@ -121,7 +121,7 @@ def main():
                     break
             except Exception:
                 pass
-
+    # this needs to workaround
     # 1. Start Backend
     print(f"\033[32m[1/2] Starting FastAPI Backend ({py_exec}) on http://localhost:8000 ...\033[0m", flush=True)
     backend_cmd = [py_exec, "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

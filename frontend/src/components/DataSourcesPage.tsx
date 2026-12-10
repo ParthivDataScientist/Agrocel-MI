@@ -136,6 +136,10 @@ export function DataSourcesPage({ onBackToDashboard }: Props) {
               <strong>{horizon?.common_date || '2026-02-27'}</strong>
             </div>
             <div className="horizon-stat">
+              <label>Target Reporting Cutoff</label>
+              <strong className="text-positive">{horizon?.target_cutoff || '2026-08-31'}</strong>
+            </div>
+            <div className="horizon-stat">
               <label>Multi-Source Overlap</label>
               <strong className="text-positive">{horizon?.overlap_coverage_pct || 100}% Complete</strong>
             </div>

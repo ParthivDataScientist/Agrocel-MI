@@ -47,6 +47,7 @@ backend/reports/*
 # 2. DATABASES & VECTOR STORES
 # ------------------------------------------------------------------------------
 *.db
+!backend/market_intelligence_mini.db
 *.sqlite
 *.sqlite3
 *.sql.gz

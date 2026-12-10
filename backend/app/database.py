@@ -8,7 +8,9 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SQLITE_DB_PATH = (BASE_DIR / "market_intelligence.db").resolve()
-DEFAULT_SQLITE_URL = f"sqlite:///{SQLITE_DB_PATH.as_posix()}"
+MINI_SQLITE_DB_PATH = (BASE_DIR / "market_intelligence_mini.db").resolve()
+ACTIVE_SQLITE_PATH = SQLITE_DB_PATH if SQLITE_DB_PATH.exists() else MINI_SQLITE_DB_PATH
+DEFAULT_SQLITE_URL = f"sqlite:///{ACTIVE_SQLITE_PATH.as_posix()}"
 
 raw_db_url = os.getenv('DATABASE_URL', DEFAULT_SQLITE_URL)
 
@@ -27,7 +29,7 @@ def create_configured_engine(url: str):
     # Fast check if port 3306 is open
     if '3306' in url or 'localhost' in url:
         if not is_port_open('localhost', 3306, timeout=0.5):
-            print(f"[DATABASE INFO] MySQL (localhost:3306) not active. Using local SQLite at {SQLITE_DB_PATH}")
+            print(f"[DATABASE INFO] MySQL (localhost:3306) not active. Using local SQLite at {ACTIVE_SQLITE_PATH}")
             return create_engine(DEFAULT_SQLITE_URL, connect_args={'check_same_thread': False}), DEFAULT_SQLITE_URL
     try:
         eng = create_engine(url, pool_pre_ping=True)
@@ -35,7 +37,7 @@ def create_configured_engine(url: str):
             conn.execute(text("SELECT 1"))
         return eng, url
     except Exception as e:
-        print(f"[DATABASE WARNING] Primary database connection failed ({e}). Falling back to local SQLite at {SQLITE_DB_PATH}")
+        print(f"[DATABASE WARNING] Primary database connection failed ({e}). Falling back to local SQLite at {ACTIVE_SQLITE_PATH}")
         return create_engine(DEFAULT_SQLITE_URL, connect_args={'check_same_thread': False}), DEFAULT_SQLITE_URL
 
 engine, DATABASE_URL = create_configured_engine(raw_db_url)

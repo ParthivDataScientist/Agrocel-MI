@@ -15233,3 +15233,503 @@ nav a:hover::after {
 
 
 
+
+
+/* ========================================================
+   PRICING INTELLIGENCE 2.0 DEDICATED STYLES
+   Executive-Grade Industrial Market Intelligence Terminal
+   ======================================================== */
+
+.pricing-desk-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px 60px;
+}
+
+.pricing-section-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.035);
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.pricing-section-card.decision-highlight {
+  border: 2px solid #0f766e;
+  box-shadow: 0 6px 24px rgba(15, 118, 110, 0.08);
+}
+
+.pricing-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eef2f0;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pricing-zone-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pricing-zone-badge.emerald {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.pricing-zone-badge.blue {
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.pricing-zone-badge.purple {
+  background: #faf5ff;
+  color: #6b21a8;
+  border: 1px solid #e9d5ff;
+}
+
+.pricing-zone-badge.amber {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.pricing-zone-badge.slate {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.pricing-card-title {
+  font-family: Manrope, Inter, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 4px 0 0;
+  letter-spacing: -0.02em;
+}
+
+.pricing-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1024px) {
+  .pricing-kpi-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .pricing-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.pricing-kpi-tile {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 110px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.pricing-kpi-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.pricing-kpi-tile.tint-blue {
+  background: #f0f7ff;
+  border-color: #bfdbfe;
+}
+
+.pricing-kpi-tile.tint-green {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.pricing-kpi-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.pricing-kpi-tile.tint-blue .pricing-kpi-label {
+  color: #1e40af;
+}
+
+.pricing-kpi-tile.tint-green .pricing-kpi-label {
+  color: #166534;
+}
+
+.pricing-kpi-val {
+  font-family: Manrope, Inter, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 4px 0;
+  white-space: nowrap;
+}
+
+.pricing-kpi-tile.tint-blue .pricing-kpi-val {
+  color: #1e3a8a;
+}
+
+.pricing-kpi-tile.tint-green .pricing-kpi-val {
+  color: #064e3b;
+}
+
+.pricing-kpi-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.pricing-editorial-box {
+  background: #f8fafc;
+  border-left: 4px solid #0f766e;
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-left-width: 4px;
+}
+
+.pricing-editorial-box strong {
+  color: #0f172a;
+}
+
+/* Zone 2: Landscape Grid */
+.pricing-landscape-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 1100px) {
+  .pricing-landscape-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .pricing-landscape-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pricing-landscape-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 220px;
+  transition: all 0.18s;
+}
+
+.pricing-landscape-card.is-agrocel {
+  background: #f0f7ff;
+  border-color: #93c5fd;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.08);
+}
+
+.pricing-landscape-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.pricing-landscape-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.pricing-landscape-basis {
+  font-size: 11px;
+  color: #64748b;
+  margin: 4px 0 12px;
+  line-height: 1.4;
+}
+
+.pricing-landscape-val {
+  font-family: Manrope, Inter, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 12px;
+}
+
+.pricing-landscape-spread {
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 11px;
+}
+
+/* Zone 4: Simulator & Waterfall */
+.pricing-waterfall-split {
+  display: grid;
+  grid-template-columns: 1.8fr 1.2fr;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .pricing-waterfall-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pricing-slider-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.pricing-slider-item {
+  margin-bottom: 16px;
+}
+
+.pricing-slider-item:last-child {
+  margin-bottom: 0;
+}
+
+.pricing-slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.pricing-slider-item input[type="range"] {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #cbd5e1;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Zone 5: Headroom 3-Col Grid */
+.pricing-headroom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .pricing-headroom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pricing-headroom-box {
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.pricing-headroom-box.green {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.pricing-headroom-box.slate {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.pricing-headroom-box.blue {
+  background: #f0f7ff;
+  border-color: #bfdbfe;
+}
+
+/* Zone 8: Corridor & Scenarios */
+.pricing-corridor-wrapper {
+  background: linear-gradient(135deg, #f8fafc 0%, #edf7f4 100%);
+  border: 1px solid #b7d4ce;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.pricing-corridor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.pricing-corridor-grid.four-col {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 1024px) {
+  .pricing-corridor-grid.four-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .pricing-corridor-grid.four-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pricing-corridor-tile {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.pricing-corridor-tile.is-target {
+  background: #0f766e;
+  border-color: #0d6b63;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+}
+
+.pricing-scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 1024px) {
+  .pricing-scenario-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .pricing-scenario-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pricing-scenario-btn {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s;
+  width: 100%;
+}
+
+.pricing-scenario-btn.active {
+  background: #f0fdf4;
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+.pricing-governance-box {
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.pricing-nav-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 24px;
+}
+
+.pricing-nav-btn {
+  border: 0;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.pricing-nav-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.pricing-nav-btn.active {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.pricing-unit-pill-box {
+  display: flex;
+  background: #e2e8f0;
+  padding: 3px;
+  border-radius: 8px;
+  gap: 2px;
+}
+
+.pricing-unit-pill-btn {
+  border: 0;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pricing-unit-pill-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}

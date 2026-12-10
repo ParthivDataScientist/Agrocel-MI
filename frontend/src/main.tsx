@@ -158,18 +158,18 @@ function App() {
             )}
 
             {routeState.route === 'production-operations' && data && (
-              <SupplyCapacityPage
+              <ProductionOperationsPage
                 data={data}
-                activeSectionAnchor="kutch-operations"
                 onNavigate={handleNavigate}
+                onSelectGrounding={setSelectedGrounding}
               />
             )}
 
             {routeState.route === 'plant-outages' && data && (
-              <SupplyCapacityPage
+              <PlantOutagesPage
                 data={data}
-                activeSectionAnchor="disruptions"
                 onNavigate={handleNavigate}
+                onSelectGrounding={setSelectedGrounding}
               />
             )}
 
